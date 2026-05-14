@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Подземелья Чёрного замка — Книга-игра</title>
+
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/battle.css">
+<link rel="stylesheet" href="css/effects.css">
+<link rel="stylesheet" href="css/tree.css">
+</head>
+<body>
+
+<!-- Слой эффектов поверх всего -->
+<div class="fx-layer" id="fxLayer"></div>
+
+<!-- Скрытый iframe для фоновой музыки -->
+<iframe id="musicFrame" allow="autoplay; clipboard-write" referrerpolicy="no-referrer"></iframe>
+<div class="music-controls" id="musicControls">
+  <button class="small" onclick="UI.toggleMusicSize()" id="musicSizeBtn" title="Свернуть/Развернуть">▽</button>
+  <button class="small" onclick="UI.toggleMusic()" title="Выключить">×</button>
+</div>
+
+<div class="app">
+  <header>
+    <div>
+      <h1>⚔ Подземелья Чёрного замка</h1>
+      <div class="subtitle">Книга-игра Дмитрия Браславского — серия «Путь героя»</div>
+    </div>
+    <div class="toolbar">
+      <button onclick="UI.rollDicePopup()" title="Бросить кубики">🎲 Кубики</button>
+      <button onclick="UI.checkLuckPopup()" title="Проверка удачи">🍀 Удача</button>
+      <button onclick="UI.showTree()" title="Карта пути">🗺 Карта</button>
+      <button onclick="UI.showStats()" title="Статистика">📊 Статистика</button>
+      <button onclick="UI.showHelp()" title="Правила">❓ Правила</button>
+      <button onclick="Feedback.open()" title="Отзывы игроков">💬 Отзывы</button>
+      <button id="musicBtn" onclick="UI.toggleMusic()" title="Фоновая музыка">🎵 Музыка</button>
+      <button id="soundBtn" onclick="UI.toggleSound()" title="Звуки эффектов">🔔 Звуки</button>
+      <button onclick="UI.saveGame()" title="Сохранить">💾 Сохранить</button>
+      <button onclick="UI.loadGame()" title="Загрузить">📂 Загрузить</button>
+      <button class="danger" onclick="UI.restartGame()" title="Начать заново">↻ Заново</button>
+    </div>
+  </header>
+
+  <!-- Левая колонка -->
+  <aside class="left-col">
+    <div class="panel framed">
+      <h3>Листок путешественника</h3>
+      <div class="stat-row">
+        <span class="stat-name">Мастерство</span>
+        <span class="stat-controls">
+          <button onclick="State.adjustStat('mastery', -1)">−</button>
+          <span class="stat-val"><span id="mastery">—</span><span class="max">/<span id="masteryMax">—</span></span></span>
+          <button onclick="State.adjustStat('mastery', +1)">+</button>
+        </span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">Выносливость</span>
+        <span class="stat-controls">
+          <button onclick="State.adjustStat('stamina', -1)">−</button>
+          <span class="stat-val"><span id="stamina">—</span><span class="max">/<span id="staminaMax">—</span></span></span>
+          <button onclick="State.adjustStat('stamina', +1)">+</button>
+        </span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">Удача</span>
+        <span class="stat-controls">
+          <button onclick="State.adjustStat('luck', -1)">−</button>
+          <span class="stat-val"><span id="luck">—</span><span class="max">/<span id="luckMax">—</span></span></span>
+          <button onclick="State.adjustStat('luck', +1)">+</button>
+        </span>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-row">
+        <span class="stat-name">💰 Золотых</span>
+        <span class="stat-controls">
+          <button onclick="State.adjustGold(-1)">−</button>
+          <span class="stat-val" id="gold">—</span>
+          <button onclick="State.adjustGold(+1)">+</button>
+        </span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">⚔ Оружие</span>
+        <span class="stat-val" id="weapon" style="font-size:13px;font-family:'Lora',serif">меч</span>
+      </div>
+
+      <h4>🍶 Фляга</h4>
+      <div class="flask">
+        <span class="flask-icon">🍶</span>
+        <div class="flask-uses" id="flaskDots"></div>
+        <button class="small" onclick="State.drinkFlask()">Глоток</button>
+      </div>
+      <div class="help-text">Каждый глоток восстанавливает 2 ВЫНОСЛИВОСТИ.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Журнал событий</h3>
+      <div id="log" class="log"></div>
+    </div>
+  </aside>
+
+  <!-- Центр -->
+  <main class="center-col">
+    <div class="story" id="story">
+      <h2>Добро пожаловать!</h2>
+      <p>Перед вами интерактивная книга-игра «Подземелья Чёрного замка» Дмитрия Браславского.</p>
+      <p>Чтобы начать, нажмите кнопку <strong>«Новая игра»</strong> ниже — вы бросите кубики, чтобы определить характеристики, и выберете заклятия.</p>
+      <div class="notice">В этом приложении автоматизированы все игровые механики:
+      кубики, бои с одним и несколькими врагами, шанс крита (15%) и промаха (15%),
+      проверки удачи, заклятия, мешок, фляга. Сюжет
+      и решения остаются такими же, как в книге.</div>
+      <p style="text-align:center;margin-top:24px">
+        <button class="primary" style="font-size:14px;padding:12px 28px;letter-spacing:0.15em" onclick="UI.startNewGame()">
+          ⚔ Начать путешествие ⚔
+        </button>
+      </p>
+    </div>
+
+    <div class="center-controls">
+      <div class="goto-form">
+        <span style="color:var(--text-dim);font-size:12px;font-family:'Cinzel',serif;letter-spacing:0.1em">К §</span>
+        <input type="number" id="gotoInput" min="1" max="1221" placeholder="№">
+        <button onclick="UI.manualGoto()">→</button>
+      </div>
+      <button class="small" id="backBtn">← Назад</button>
+      <span class="links-info">Параграф: <strong id="currentPara">—</strong></span>
+    </div>
+  </main>
+
+  <!-- Правая колонка -->
+  <aside class="right-col">
+    <div class="panel framed">
+      <h3>📜 Заклятия</h3>
+      <div id="spellList" class="spell-list"></div>
+      <div class="divider"></div>
+      <div class="help-text">Использовано: <span id="spellsUsed">0</span> из <span id="spellsTotal">0</span></div>
+    </div>
+
+    <div class="panel">
+      <h3>🎒 Мешок (макс. 7)</h3>
+      <div id="bag" class="bag-grid"></div>
+      <div class="add-item-form">
+        <input type="text" id="newItem" placeholder="название находки" maxlength="40">
+        <button class="small" onclick="Inventory.addManualItem()">+</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>🏷 Метки</h3>
+      <div class="help-text">Оружие, ключи, особые состояния.</div>
+      <div id="flagList"></div>
+      <div class="add-item-form">
+        <input type="text" id="newFlag" placeholder="метка / спец. предмет">
+        <button class="small" onclick="State.addFlag()">+</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📝 Заметки</h3>
+      <textarea id="notes" placeholder="карта, подсказки, важные номера…" oninput="State.saveNotes()"></textarea>
+    </div>
+  </aside>
+</div>
+
+<!-- Окно битвы -->
+<div class="overlay hidden" id="battleOverlay">
+  <div class="modal" style="max-width:760px" id="battleModal">
+    <h2>⚔ Битва</h2>
+    <div class="modifiers" id="battleMods" style="display:none"></div>
+    <div class="combat-rules">
+      <span>Шанс крита: <strong>15%</strong> (×2 урон)</span>
+      <span style="color:var(--gold-dim)">·</span>
+      <span>Шанс промаха: <strong>15%</strong></span>
+    </div>
+    <div class="battle-arena" id="battleArena"></div>
+
+    <div class="dice-area" id="diceArea">
+      <div class="dice-row">
+        <span class="dice-label-side">Вы</span>
+        <div class="die" id="dieP1">?</div>
+        <div class="die" id="dieP2">?</div>
+        <span id="powerP" class="dice-label">СУ: —</span>
+      </div>
+      <div class="dice-row">
+        <span class="dice-label-side">Враг</span>
+        <div class="die" id="dieE1">?</div>
+        <div class="die" id="dieE2">?</div>
+        <span id="powerE" class="dice-label">СУ: —</span>
+      </div>
+    </div>
+
+    <div class="battle-log" id="battleLog"></div>
+
+    <div class="battle-actions" id="battleActions">
+      <button class="primary" id="attackBtn" onclick="Battle.attack()">⚔ Атаковать</button>
+      <button onclick="Battle.useLuck()" id="luckBtn">🍀 Усилить (удача)</button>
+      <button onclick="Battle.flee()" id="fleeBtn" class="danger">🏃 Бежать</button>
+      <button class="primary" id="continueBtn" onclick="Battle.close()" style="display:none;background:linear-gradient(180deg,#4a8a3a,#2a6a1a);border-color:#6aaa4a">✓ Продолжить</button>
+      <button id="closeBattleBtn" onclick="Battle.close()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Стартовое окно создания персонажа -->
+<div class="overlay hidden" id="startOverlay">
+  <div class="modal" style="max-width:720px;position:relative">
+    <button class="modal-close-x" onclick="UI.hideOverlay('startOverlay')" title="Закрыть (Esc)">×</button>
+    <h2>Создание героя</h2>
+    <p class="help-text">Бросьте кубики для определения характеристик и выберите до 10 заклятий.</p>
+
+    <div class="panel" style="background:rgba(0,0,0,0.3)">
+      <h4>Характеристики</h4>
+      <div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <span style="flex:1">Мастерство (1d6 + 6)</span>
+        <span class="stat-val" id="rollMastery">—</span>
+        <button class="small" onclick="UI.rollStat('mastery')">🎲</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <span style="flex:1">Выносливость (2d6 + 12)</span>
+        <span class="stat-val" id="rollStamina">—</span>
+        <button class="small" onclick="UI.rollStat('stamina')">🎲</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <span style="flex:1">Удача (1d6 + 6)</span>
+        <span class="stat-val" id="rollLuck">—</span>
+        <button class="small" onclick="UI.rollStat('luck')">🎲</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <span style="flex:1">Фляга (1d4 + 1, мин 2 макс 6)</span>
+        <span class="stat-val" id="rollFlask">—</span>
+        <button class="small" onclick="UI.rollStat('flask')">🎲</button>
+      </div>
+      <div style="text-align:center;margin-top:10px">
+        <button class="small" onclick="UI.rollAllStats()">🎲 Бросить все</button>
+      </div>
+    </div>
+
+    <div class="panel" style="background:rgba(0,0,0,0.3)">
+      <h4>Выбор заклятий</h4>
+      <div class="help-text">Можно взять любые заклятия в любом количестве, всего не более 10.</div>
+      <div id="spellPicker" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0"></div>
+      <div style="text-align:center;padding:6px;background:rgba(200,155,60,0.1);font-weight:bold">
+        Выбрано: <span id="pickedTotal">0</span> / 10
+      </div>
+    </div>
+
+    <div class="panel" style="background:rgba(0,0,0,0.3)">
+      <h4>Опции</h4>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'Lora',serif">
+        <input type="checkbox" id="autoApplyChk">
+        <span>Авто-применять автоматические эффекты параграфа</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'Lora',serif;margin-top:6px">
+        <input type="checkbox" id="autoInventoryChk" checked>
+        <span>Авто-добавлять предметы в мешок при подборе</span>
+      </label>
+    </div>
+
+    <div style="text-align:center;margin-top:14px">
+      <button class="primary" style="font-size:14px;padding:12px 28px" onclick="UI.confirmStart()">⚔ Отправиться в путь ⚔</button>
+    </div>
+  </div>
+</div>
+
+<!-- Окно правил -->
+<div class="overlay hidden" id="helpOverlay">
+  <div class="modal" style="max-width:760px;position:relative">
+    <button class="modal-close-x" onclick="UI.hideOverlay('helpOverlay')" title="Закрыть (Esc)">×</button>
+    <h2>📖 Правила</h2>
+    <div id="helpContent"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button onclick="UI.hideOverlay('helpOverlay')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Окно проверки удачи -->
+<div class="overlay hidden" id="luckOverlay">
+  <div class="modal" style="max-width:420px">
+    <h2>🍀 Проверка удачи</h2>
+    <p class="help-text">Бросаются 2 кубика. Если сумма ≤ ваша УДАЧА — вы удачливы. После проверки УДАЧА уменьшается на 1.</p>
+    <div class="dice-area">
+      <div class="dice-row">
+        <div class="die" id="luckDie1">?</div>
+        <div class="die" id="luckDie2">?</div>
+      </div>
+      <div class="dice-label" id="luckResult">Текущая удача: —</div>
+    </div>
+    <div style="text-align:center">
+      <button class="primary" onclick="UI.rollLuckCheck()">🎲 Бросить</button>
+      <button onclick="UI.hideOverlay('luckOverlay')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Окно простого броска -->
+<div class="overlay hidden" id="diceOverlay">
+  <div class="modal" style="max-width:380px">
+    <h2>🎲 Бросок кубиков</h2>
+    <div class="dice-area">
+      <div class="dice-row">
+        <div class="die" id="freeDie1">?</div>
+        <div class="die" id="freeDie2">?</div>
+      </div>
+      <div class="dice-label" id="freeDiceResult">Сумма: —</div>
+    </div>
+    <div style="text-align:center">
+      <button class="small" onclick="UI.rollFree(1)">1 кубик</button>
+      <button class="primary" onclick="UI.rollFree(2)">2 кубика</button>
+      <button onclick="UI.hideOverlay('diceOverlay')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over -->
+<div class="overlay hidden" id="gameOverOverlay">
+  <div class="modal" style="max-width:540px;border-color:var(--blood-bright);text-align:center">
+    <div style="font-size:64px;margin:10px 0">☠</div>
+    <h2 style="color:#ea7a6a">Путешествие окончено</h2>
+    <p style="font-style:italic">Зачарованный лес скрыл ещё одного героя…</p>
+    <p class="help-text">Принцесса по-прежнему ждёт спасителя.</p>
+    <div id="gameOverStatsContainer"></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button onclick="UI.showTree()">🗺 Посмотреть путь</button>
+      <button onclick="UI.showStats()">📊 Статистика</button>
+      <button onclick="UI.loadGame()">📂 Загрузить</button>
+      <button class="primary" onclick="UI.goToHome()">🏠 На главную</button>
+    </div>
+  </div>
+</div>
+
+<!-- Победа -->
+<div class="overlay hidden" id="victoryOverlay">
+  <div class="modal" style="max-width:580px;border-color:var(--gold);text-align:center">
+    <div style="font-size:64px;margin:10px 0">🏆</div>
+    <h2 style="color:var(--gold-bright)">Поздравляем!</h2>
+    <p style="font-style:italic">Вы прошли «Подземелья Чёрного замка», одолели Барлада Дэрта и спасли Принцессу!</p>
+    <div id="victoryStatsContainer"></div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button onclick="UI.showTree()">🗺 Посмотреть путь</button>
+      <button onclick="UI.showStats()">📊 Статистика</button>
+      <button class="primary" onclick="UI.goToHome()">🏠 На главную</button>
+    </div>
+  </div>
+</div>
+
+<!-- Дерево пути -->
+<div class="tree-overlay hidden" id="treeOverlay">
+  <div class="tree-header">
+    <h2>🗺 Карта пути</h2>
+    <div class="controls">
+      <button class="small" onclick="Tree.zoomIn()">🔍+</button>
+      <button class="small" onclick="Tree.zoomOut()">🔍−</button>
+      <button class="small" onclick="Tree.reveal()" id="treeRevealBtn">👁 Раскрыть всё</button>
+      <button onclick="UI.hideTree()">Закрыть</button>
+    </div>
+  </div>
+  <div class="tree-canvas-wrap" id="treeCanvasWrap">
+    <svg id="treeSvg" class="tree-canvas" width="1600" height="900"></svg>
+  </div>
+  <div class="tree-legend">
+    <div class="item"><span class="dot current"></span>Текущий</div>
+    <div class="item"><span class="dot visited"></span>Посещён</div>
+    <div class="item"><span class="dot battle"></span>Битва</div>
+    <div class="item"><span class="dot ending"></span>Концовка</div>
+    <div class="item"><span class="dot fog"></span>Туман войны</div>
+  </div>
+</div>
+
+<!-- Статистика -->
+<div class="overlay hidden" id="statsOverlay">
+  <div class="modal" style="max-width:680px">
+    <h2>📊 Статистика прохождения</h2>
+    <div id="statsContent"></div>
+    <div style="text-align:center;margin-top:14px">
+      <button onclick="UI.hideOverlay('statsOverlay')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Окно отзывов -->
+<div class="overlay hidden" id="feedbackOverlay">
+  <div class="modal" style="max-width:720px;position:relative">
+    <button class="modal-close-x" onclick="Feedback.close()" title="Закрыть (Esc)">×</button>
+    <h2>💬 Отзывы игроков</h2>
+
+    <div class="panel" style="background:rgba(0,0,0,0.3);margin-top:14px">
+      <h4>Оставить отзыв</h4>
+      <div style="display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap">
+        <label style="flex:1;min-width:200px">
+          <span style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px">Ваше имя (необязательно)</span>
+          <input type="text" id="feedbackName" placeholder="Аноним" maxlength="40" style="width:100%">
+        </label>
+        <label>
+          <span style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px">Оценка</span>
+          <select id="feedbackRating" style="background:rgba(0,0,0,0.4);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-family:inherit;font-size:14px">
+            <option value="5">⭐⭐⭐⭐⭐ Великолепно</option>
+            <option value="4">⭐⭐⭐⭐ Хорошо</option>
+            <option value="3">⭐⭐⭐ Нормально</option>
+            <option value="2">⭐⭐ Так себе</option>
+            <option value="1">⭐ Плохо</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        <span style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px">Ваш отзыв</span>
+        <textarea id="feedbackMessage" placeholder="Поделитесь впечатлениями об игре…" maxlength="2000" style="min-height:80px"></textarea>
+      </label>
+      <div style="text-align:right;margin-top:10px">
+        <button class="primary" id="feedbackSubmitBtn" onclick="Feedback.submit()">✍ Отправить отзыв</button>
+      </div>
+      <div class="help-text" style="margin-top:8px;font-size:12px">
+        Отзывы проходят модерацию. Если за 3 дня не было ответа — отзыв публикуется автоматически.
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">Что говорят другие</h3>
+    <div id="feedbackList" style="max-height:400px;overflow-y:auto;margin-top:10px"></div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button onclick="Feedback.close()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Скрипты в правильном порядке -->
+<script src="js/state.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/music.js"></script>
+<script src="js/spells.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>

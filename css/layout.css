@@ -1,0 +1,776 @@
+/* === Общая сетка === */
+.app {
+  display: grid;
+  grid-template-columns: 290px 1fr 320px;
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+  padding: 14px;
+  min-height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+/* === Шапка === */
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background:
+    linear-gradient(180deg, rgba(50,38,28,0.95) 0%, rgba(20,14,10,0.95) 100%);
+  border: 1px solid var(--border-bright);
+  border-radius: 1px;
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 rgba(200,155,60,0.15),
+    0 4px 20px rgba(0,0,0,0.6);
+}
+header::before, header::after {
+  content: '';
+  position: absolute;
+  top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px;
+  background: radial-gradient(circle, var(--gold-dim) 0%, transparent 70%);
+  opacity: 0.3;
+}
+header::before { left: 8px; }
+header::after  { right: 8px; }
+header h1 {
+  font-size: 22px;
+  margin: 0;
+  color: var(--gold-bright);
+}
+header .subtitle {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  color: var(--silver);
+  font-size: 13px;
+  margin-top: 2px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* === Левая колонка — Листок путешественника === */
+.left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: calc(100vh - 100px);
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dotted rgba(200,155,60,0.2);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-name {
+  color: var(--silver);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: 'Cinzel', serif;
+}
+.stat-val {
+  font-weight: bold;
+  color: var(--gold-bright);
+  font-size: 18px;
+  font-family: 'Cinzel', serif;
+  min-width: 50px;
+  text-align: right;
+  text-shadow: 0 0 8px rgba(200,155,60,0.4);
+}
+.stat-val .max {
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: normal;
+}
+.stat-controls {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.stat-controls button {
+  padding: 1px 8px;
+  font-size: 14px;
+  min-width: 24px;
+  letter-spacing: 0;
+}
+
+.flask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(60,90,140,0.12);
+  border: 1px solid rgba(60,90,140,0.4);
+  margin-top: 8px;
+}
+.flask-icon { font-size: 22px; filter: drop-shadow(0 0 4px rgba(80,180,255,0.5)); }
+.flask-uses { display: flex; gap: 4px; flex-wrap: wrap; }
+.flask-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5a86b0, #2e4a70);
+  border: 1px solid #1a2a40;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 0 4px rgba(80,180,255,0.4);
+}
+.flask-dot.used {
+  background: #1a1410;
+  border-color: #2a201c;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.5);
+}
+
+/* === Лог событий === */
+.log {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  font-family: 'Lora', serif;
+}
+.log-entry {
+  padding: 4px 0;
+  border-bottom: 1px dotted rgba(200,155,60,0.1);
+  color: var(--text-dim);
+}
+.log-entry:last-child { border-bottom: none; }
+.log-entry .t { color: var(--text-muted); font-size: 11px; }
+.log-entry.dmg-out { color: var(--green-bright); }
+.log-entry.dmg-in { color: #d87a6a; }
+.log-entry.info { color: var(--gold-bright); }
+.log-entry.luck-good { color: var(--green-bright); }
+.log-entry.luck-bad { color: #c44a3a; }
+.log-entry.crit { color: var(--gold-bright); font-weight: bold; }
+.log-entry.miss { color: var(--silver); font-style: italic; }
+
+/* === Центр — текст параграфа === */
+.center-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.story {
+  flex: 1;
+  overflow-y: auto;
+  background:
+    /* пятна старого пергамента */
+    radial-gradient(ellipse at 30% 20%, rgba(180,140,80,0.15) 0%, transparent 40%),
+    radial-gradient(ellipse at 70% 80%, rgba(140,100,60,0.18) 0%, transparent 50%),
+    linear-gradient(135deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  color: var(--ink);
+  padding: 32px 44px;
+  border: 2px solid var(--gold-dim);
+  box-shadow:
+    inset 0 0 60px rgba(140,90,40,0.15),
+    inset 0 0 0 1px rgba(60,40,20,0.4),
+    0 8px 32px rgba(0,0,0,0.6);
+  font-size: 19px;
+  line-height: 1.75;
+  max-height: calc(100vh - 220px);
+  position: relative;
+  font-family: 'Lora', 'Times New Roman', serif;
+  font-weight: 400;
+}
+
+.story::before {
+  /* texture overlay */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.1 0'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+  opacity: 0.4;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.story h2 {
+  font-family: 'Uncial Antiqua', 'Cinzel', serif;
+  font-weight: 400;
+  margin: 0 0 22px 0;
+  color: #4a1810;
+  font-size: 40px;
+  text-align: center;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+  border-bottom: 2px solid #6a3818;
+  padding-bottom: 14px;
+  position: relative;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+.story h2::after {
+  /* Орнаментальная линия под заголовком вместо ромбов */
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 8px;
+  background:
+    radial-gradient(circle at center, #8a4a18 30%, transparent 31%),
+    linear-gradient(90deg, transparent 0%, #6a3818 30%, #6a3818 70%, transparent 100%);
+  background-size: 8px 8px, 100% 1px;
+  background-repeat: no-repeat;
+  background-position: center, center;
+}
+
+.story > * { position: relative; z-index: 1; }
+.story h4 { color: #5a2a10; margin: 16px 0 8px 0; font-family: 'Cinzel', serif; }
+.story .spacer { height: 12px; }
+
+.story p {
+  margin: 0 0 16px 0;
+  text-indent: 1.2em;
+  letter-spacing: 0.005em;
+}
+
+.story .combat-block {
+  background: rgba(120,40,20,0.12);
+  border-left: 4px solid #6a1810;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-style: italic;
+  font-weight: 600;
+  font-family: 'Lora', serif;
+  font-size: 17px;
+  color: #4a1810;
+  position: relative;
+}
+
+.story a.para-link {
+  color: #6a2810;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 3px 10px;
+  border: 1px solid #8a4a18;
+  background: linear-gradient(180deg, rgba(200,155,60,0.2), rgba(140,90,40,0.1));
+  border-radius: 2px;
+  transition: all 0.18s;
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.05em;
+  font-size: 15px;
+  margin: 0 3px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.story a.para-link:hover {
+  background: linear-gradient(180deg, #8a4a18, #6a2810);
+  color: var(--parchment);
+  box-shadow: 0 0 8px rgba(140,80,30,0.6);
+}
+.story a.para-link.locked {
+  opacity: 0.55;
+  border-color: #5a3818;
+  background: rgba(40,20,10,0.1);
+  cursor: help;
+}
+.story a.para-link.locked::before {
+  content: '🔒 ';
+  font-size: 12px;
+}
+
+.story .combat-block::before {
+  content: '⚔';
+  position: absolute;
+  top: -10px; left: 12px;
+  background: var(--parchment);
+  padding: 0 6px;
+  color: #6a1810;
+  font-size: 16px;
+}
+.story .combat-block div { margin: 3px 0; }
+
+.story .battle-won-badge {
+  display: inline-block;
+  margin-top: 8px;
+  margin-right: 10px;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, #4a8a3a, #2a6a1a);
+  color: #f4e8c8;
+  border: 1px solid #6aaa4a;
+  border-radius: 2px;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 0 8px rgba(106,170,74,0.3);
+}
+
+.story .start-battle-btn.battle-won {
+  background: linear-gradient(180deg, #2a4a1a, #1a3010);
+  border-color: #4a8a3a;
+  color: #aacc88;
+  font-style: italic;
+}
+.story .start-battle-btn.battle-won:hover {
+  background: linear-gradient(180deg, #3a6a2a, #2a4a1a);
+  color: #c8e8a8;
+  border-color: #6aaa4a;
+}
+
+/* === Контролы под текстом === */
+.center-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: rgba(33,24,20,0.85);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+}
+.center-controls .goto-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.center-controls input[type=number] {
+  width: 70px;
+  padding: 4px 8px;
+}
+.center-controls .links-info {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* === Правая колонка === */
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: calc(100vh - 100px);
+}
+
+.spell-list { display: flex; flex-direction: column; gap: 5px; }
+.spell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: linear-gradient(90deg, rgba(60,40,20,0.4), rgba(40,28,18,0.6));
+  border: 1px solid rgba(200,155,60,0.25);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  overflow: hidden;
+}
+.spell:hover:not(.used) {
+  background: linear-gradient(90deg, rgba(200,155,60,0.2), rgba(140,90,40,0.3));
+  border-color: var(--gold);
+  box-shadow: inset 0 0 12px rgba(200,155,60,0.2);
+}
+.spell.used {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: default;
+  background: rgba(80,40,40,0.1);
+  border-color: var(--border);
+}
+.spell-icon { font-size: 20px; filter: drop-shadow(0 0 4px rgba(200,155,60,0.5)); }
+.spell-name {
+  flex: 1;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.spell-uses-badge {
+  background: var(--gold);
+  color: var(--bg-deep);
+  font-weight: bold;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: 'Cinzel', serif;
+  box-shadow: 0 0 6px rgba(200,155,60,0.5);
+}
+
+/* === Мешок === */
+.bag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.bag-slot {
+  background: rgba(0,0,0,0.4);
+  border: 1px dashed rgba(200,155,60,0.25);
+  padding: 7px 9px;
+  min-height: 38px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  transition: all 0.15s;
+}
+.bag-slot:not(.empty):hover {
+  background: rgba(200,155,60,0.1);
+  border-style: solid;
+  border-color: var(--gold-dim);
+}
+.bag-slot.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  justify-content: center;
+  font-size: 11px;
+}
+.bag-slot button {
+  padding: 1px 6px;
+  font-size: 11px;
+  min-width: auto;
+}
+.add-item-form {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.add-item-form input {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.flag-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  background: rgba(0,0,0,0.25);
+  font-size: 12px;
+  margin: 3px 0;
+}
+.flag-item button { padding: 0 6px; font-size: 11px; }
+
+/* === Адаптив === */
+/* Tablet / небольшие экраны */
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 1fr; }
+  .left-col, .right-col { max-height: none; }
+  .story { max-height: 70vh; }
+}
+
+/* Mobile portrait (телефоны) */
+@media (max-width: 768px) {
+  body, html { font-size: 16px; }
+
+  /* Шапка — кнопки переносятся, шрифт меньше */
+  .app-header {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-header h1 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .app-header .subtitle {
+    display: none;     /* подзаголовок прячем на мобильных */
+  }
+  .toolbar {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: 6px 0;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .toolbar button {
+    font-size: 11px;
+    padding: 8px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 38px;      /* touch-friendly */
+  }
+
+  /* Основная сетка — одна колонка */
+  .app {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+  }
+  .left-col, .right-col, .center-col {
+    width: 100%;
+    max-height: none;
+  }
+
+  /* Story (текст параграфа) */
+  .story {
+    padding: 18px 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    max-height: none;
+    min-height: 50vh;
+  }
+  .story h2 {
+    font-size: 32px;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .story a.para-link {
+    font-size: 16px;
+    padding: 6px 14px;
+    margin: 3px 4px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Боковые панели */
+  .panel {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .stat-row {
+    font-size: 14px;
+    padding: 6px 0;
+  }
+  .stat-row button {
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 16px;
+    padding: 4px 8px;
+  }
+
+  /* Мешок — 2 колонки */
+  #bag {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .bag-slot {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  /* Журнал */
+  .log {
+    max-height: 150px;
+    font-size: 12px;
+  }
+
+  /* Заклятия */
+  .spell {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .spell-name {
+    font-size: 13px;
+  }
+
+  /* Карта пути на мобильных — на весь экран */
+  .tree-overlay .tree-header {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+  .tree-overlay .tree-header h2 {
+    font-size: 16px;
+    flex: 1;
+    min-width: 100%;
+  }
+  .tree-overlay button {
+    font-size: 11px;
+    padding: 6px 10px;
+    min-height: 36px;
+  }
+
+  /* Модалки — занимают почти весь экран */
+  .modal {
+    max-width: 95vw !important;
+    max-height: 90vh;
+    padding: 20px 18px;
+    overflow-y: auto;
+    margin: 5vh auto;
+  }
+  .modal h2 {
+    font-size: 18px;
+  }
+  .modal .modal-close-x {
+    top: 6px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+  }
+
+  /* Окно битвы */
+  #battleArena {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fighter {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px;
+  }
+  .fighter h3 {
+    font-size: 14px;
+  }
+  .battle-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .battle-actions button {
+    flex: 1;
+    min-width: 80px;
+    font-size: 12px;
+    padding: 10px 8px;
+    min-height: 44px;     /* iOS recommended */
+  }
+  .dice-area {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .die {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .battle-banner {
+    font-size: 24px !important;
+    padding: 14px 24px;
+    max-width: 90vw;
+  }
+
+  /* Музыка — компактнее */
+  #musicFrame.visible {
+    width: 240px !important;
+    height: 150px !important;
+    bottom: 8px;
+    right: 8px;
+  }
+  .music-controls {
+    bottom: 166px !important;
+    right: 8px !important;
+  }
+
+  /* Эффекты карточки */
+  .effect-card {
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .effect-card .ec-text {
+    font-size: 14px;
+    flex: 1 1 100%;
+  }
+  .effect-card button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  /* Заметки/метки — крупнее touch */
+  textarea, input[type="text"], input[type="number"] {
+    font-size: 16px;    /* iOS не зумит при фокусе если >= 16px */
+    padding: 10px 12px;
+    min-height: 40px;
+  }
+
+  /* Кнопки внизу story (Назад, Goto) */
+  .center-controls {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+  }
+  .center-controls button, .center-controls input {
+    flex: 1;
+    min-height: 40px;
+  }
+  .center-controls .help-text {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  /* Стартовый экран создания героя */
+  #startOverlay .modal {
+    padding: 20px 16px;
+  }
+  #startOverlay h2 {
+    font-size: 18px;
+  }
+  #spellPicker {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Окно отзывов */
+  #feedbackOverlay .feedback-item {
+    padding: 10px 12px;
+  }
+  #feedbackOverlay .feedback-header {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #feedbackOverlay .feedback-date {
+    font-size: 10px;
+    margin-left: 0;
+    flex: 1 1 100%;
+  }
+
+  /* Скрываем заголовки уровня h1 в шапке если нужно */
+  body { -webkit-tap-highlight-color: rgba(200,155,60,0.2); }
+}
+
+/* Очень узкие экраны (телефоны < 480px) */
+@media (max-width: 480px) {
+  body, html { font-size: 15px; }
+  .story {
+    padding: 14px 16px;
+    font-size: 16px;
+  }
+  .story h2 {
+    font-size: 26px;
+  }
+  .toolbar button {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+  .app-header h1 {
+    font-size: 16px;
+  }
+  /* Музыка ещё компактнее */
+  #musicFrame.visible {
+    width: 200px !important;
+    height: 130px !important;
+  }
+}
+
+/* Landscape (горизонтальная ориентация) — компромисс */
+@media (max-width: 900px) and (orientation: landscape) {
+  .app {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .left-col {
+    flex: 1 1 40%;
+    max-width: 50%;
+  }
+  .right-col {
+    flex: 1 1 40%;
+    max-width: 50%;
+  }
+  .center-col {
+    flex: 1 1 100%;
+  }
+}
